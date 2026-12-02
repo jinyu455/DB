@@ -4,7 +4,7 @@
 
 ## 当前进度
 
-已完成需求分析、Java 项目骨架、命令行菜单流程、数据库设计与建表脚本，SQL 已在 MySQL 8.4.9 实机验证通过。业务 Service 待接入。
+已完成需求分析、数据库设计和建表脚本。命令行已接入用户管理、商品与库存、购物车和销售统计。订单菜单等待订单模块合入。[A 模块测试报告](06_测试与优化/A模块功能测试报告.md)
 
 - [需求分析报告](01_项目需求分析/需求分析报告.md)
 - [小组开发指导](doc/开发指导.md)
@@ -14,9 +14,9 @@
 
 开发环境使用 JDK 17 或更高版本、Maven 3.9 和 MySQL 8.4 LTS。Java 代码采用简单的 DAO 和 Service 分层，通过 JDBC 访问数据库。
 
-本机已部署 MySQL 8.4.9，Windows 服务名 `MySQL84`，端口 3306，数据目录在 D 盘，`shopping` 库已按脚本建好。
+仓库的数据库脚本已在 MySQL 8.4.9 上验证。首次运行时，在本机 MySQL 实例上创建 `shopping` 库并导入演示数据。
 
-在仓库根目录运行以下命令打开命令行菜单。当前可以试用登录和注册的输入流程。
+在仓库根目录运行以下命令打开命令行菜单。初始化数据库并配置连接后，可以注册顾客账号或使用初始化脚本中的演示账号登录。
 
 ```powershell
 mvn -f '05_JDBC应用编程/pom.xml' compile exec:exec@cli
@@ -25,14 +25,12 @@ mvn -f '05_JDBC应用编程/pom.xml' compile exec:exec@cli
 验证 MySQL 连接时，按以下步骤操作。
 
 1. 在 IntelliJ IDEA 中打开 [Java 项目的 pom.xml](05_JDBC应用编程/pom.xml)，导入 Maven 项目。
-2. 启动本机 MySQL，按 [Java 项目运行说明](05_JDBC应用编程/README.md) 在 Java 项目目录创建 `.env`，填写 `DB_URL`、`DB_USER` 和 `DB_PASSWORD`。
+2. 启动本机 MySQL，依次执行 `create_tables.sql`、`insert_data.sql`。按 Java 项目运行说明配置 `.env`，使 `DB_URL` 指向 `shopping` 库。[SQL 执行说明](04_数据库实现/执行说明.md) · [Java 项目运行说明](05_JDBC应用编程/README.md)
 3. 在仓库根目录运行以下命令。看到 `JDBC connection OK (SELECT 1 returned 1).` 即表示连库成功。
 
 ```powershell
 mvn -f '05_JDBC应用编程/pom.xml' compile exec:exec
 ```
-
-建表与初始化脚本见 [04_数据库实现](04_数据库实现/)，按 `create_tables.sql`、`insert_data.sql` 顺序执行即可创建并填充 `shopping` 库；`DB_URL` 指向该库。
 
 ## 目录说明
 

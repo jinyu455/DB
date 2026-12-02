@@ -11,7 +11,9 @@
 
 在本目录的交互终端运行 `mvn compile exec:exec@cli`，也可在 IDEA 中运行 `com.shop.ShopCli`。
 
-入口菜单提供登录、注册和退出。注册先检查两次密码是否一致。账户服务接入后，登录成功会进入对应的顾客或管理员菜单，各业务操作由菜单进入。当前提交登录或注册会提示「账号服务待接入」，可以用测试值体验输入流程。密码在支持 Java 控制台的终端中隐藏输入，其他运行窗口可能回显。拟实现的类和方法见[需求分析报告](../01_项目需求分析/需求分析报告.md)。
+入口菜单提供登录、顾客注册和退出。注册后可登录并查看新建的空购物车。在已初始化的实验库中，原始演示账号为管理员 `admin` 和顾客 `alice`，密码见初始化脚本的注释。[初始化脚本](../04_数据库实现/insert_data.sql)
+
+顾客可以浏览商品及维护购物车。管理员可以维护顾客账号、分类、商品和库存，并查询销售统计。订单相关菜单当前显示接入状态。密码在支持 Java 控制台的终端中隐藏输入，其他运行窗口可能回显。
 
 ## 配置和验证连接
 
@@ -22,9 +24,13 @@ Set-Location -LiteralPath '05_JDBC应用编程'
 Copy-Item -LiteralPath '.env.example' -Destination '.env'
 ```
 
-编辑 `.env`，填写本机的数据库地址、账号和密码。模板里的 JDBC 地址可在创建业务库之前使用。`.env` 使用 UTF-8，每行一个 `KEY=VALUE`，以 `#` 开头的行是注释。值需要保留首尾空格时，可以用单引号或双引号包起来。配置优先读取 `.env`，缺少的项再从同名环境变量读取。`.env` 已由 Git 忽略。
+模板里的 `DB_URL` 默认指向本机 3306 端口的 `shopping` 库。在 `.env` 中填写本机的数据库账号和密码，端口不同时调整 `DB_URL`。已有 `.env` 的成员可直接编辑其中的 `DB_URL`。
 
-在 Java 项目目录运行连库检查：
+`.env` 使用 UTF-8，每行一个 `KEY=VALUE`，以 `#` 开头的行是注释。值需要保留首尾空格时，可以用单引号或双引号包起来。配置优先读取 `.env`，缺少的项再从同名环境变量读取。`.env` 已由 Git 忽略。
+
+首次运行时，启动本机 MySQL，先执行 `create_tables.sql` 创建 `shopping` 库和业务表，再执行 `insert_data.sql` 导入演示数据。[SQL 执行说明](../04_数据库实现/执行说明.md)
+
+在 Java 项目目录运行连库检查。
 
 ```powershell
 mvn compile exec:exec
@@ -32,7 +38,16 @@ mvn compile exec:exec
 
 成功时会显示 `JDBC connection OK (SELECT 1 returned 1).`。在 IDEA 中直接运行 `com.shop.JdbcCheck` 时，将运行配置的工作目录设为 `05_JDBC应用编程`。
 
-业务脚本统一放在仓库的 `04_数据库实现/`。脚本就绪后，每位成员在自己的 MySQL 实例上依次执行建表和初始化脚本，再把 `.env` 里的 `DB_URL` 改为包含实际数据库名的地址，例如 `jdbc:mysql://localhost:3306/shopping`。
+## 运行 A 模块检查
+
+在本目录、已初始化的课程实验库上执行以下命令。检查程序会创建带随机前缀的临时记录，并在结束时清理。
+
+```powershell
+mvn test-compile
+mvn exec:java "-Dexec.mainClass=com.shop.AModuleIntegrationTest" "-Dexec.classpathScope=test"
+```
+
+追加 `"-Dexec.args=--offline"` 可单独运行密码格式和 CLI 输入检查。完整检查覆盖注册建车、商品建库存、并发库存调整、管理员权限、购物车和销售统计的菜单接入。
 
 ## 分层
 
