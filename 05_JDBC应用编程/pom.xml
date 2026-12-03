@@ -40,27 +40,83 @@
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>exec-maven-plugin</artifactId>
                 <version>3.6.3</version>
-                <configuration>
-                    <workingDirectory>${project.basedir}</workingDirectory>
-                    <executable>java</executable>
-                    <arguments>
-                        <argument>-classpath</argument>
-                        <classpath/>
-                        <argument>com.shop.JdbcCheck</argument>
-                    </arguments>
-                </configuration>
                 <executions>
+                    <execution>
+                        <id>default-cli</id>
+                        <goals>
+                            <goal>exec</goal>
+                        </goals>
+                        <configuration>
+                            <workingDirectory>${project.basedir}</workingDirectory>
+                            <executable>java</executable>
+                            <arguments>
+                                <argument>-classpath</argument>
+                                <classpath/>
+                                <argument>com.shop.JdbcCheck</argument>
+                            </arguments>
+                        </configuration>
+                    </execution>
                     <execution>
                         <id>cli</id>
                         <goals>
                             <goal>exec</goal>
                         </goals>
                         <configuration>
-                            <inheritIo>true</inheritIo>
-                            <arguments combine.self="override">
+                            <workingDirectory>${project.basedir}</workingDirectory>
+                            <executable>java</executable>
+                            <arguments>
                                 <argument>-classpath</argument>
                                 <classpath/>
                                 <argument>com.shop.ShopCli</argument>
+                            </arguments>
+                            <inheritIo>true</inheritIo>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>b-test</id>
+                        <goals>
+                            <goal>exec</goal>
+                        </goals>
+                        <configuration>
+                            <workingDirectory>${project.basedir}</workingDirectory>
+                            <executable>java</executable>
+                            <classpathScope>test</classpathScope>
+                            <arguments>
+                                <argument>-classpath</argument>
+                                <classpath/>
+                                <argument>com.shop.BModuleIntegrationTest</argument>
+                            </arguments>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>a-test</id>
+                        <goals>
+                            <goal>exec</goal>
+                        </goals>
+                        <configuration>
+                            <workingDirectory>${project.basedir}</workingDirectory>
+                            <executable>java</executable>
+                            <classpathScope>test</classpathScope>
+                            <arguments>
+                                <argument>-classpath</argument>
+                                <classpath/>
+                                <argument>com.shop.AModuleIntegrationTest</argument>
+                            </arguments>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>c-test</id>
+                        <goals>
+                            <goal>exec</goal>
+                        </goals>
+                        <configuration>
+                            <workingDirectory>${project.basedir}</workingDirectory>
+                            <executable>java</executable>
+                            <classpathScope>test</classpathScope>
+                            <arguments>
+                                <argument>-classpath</argument>
+                                <classpath/>
+                                <argument>com.shop.CModuleIntegrationTest</argument>
                             </arguments>
                         </configuration>
                     </execution>

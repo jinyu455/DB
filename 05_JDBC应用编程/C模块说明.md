@@ -39,8 +39,7 @@ CLI 将 getCart 返回的 cartItemId 选中后传给 B 的 checkoutCart(userId, 
 命令行在 Java 项目目录执行：
 
 ```powershell
-mvn test-compile
-mvn exec:java "-Dexec.mainClass=com.shop.CModuleIntegrationTest" "-Dexec.classpathScope=test"
+mvn test-compile exec:exec@c-test
 ```
 
 测试会创建随机命名的用户、分类、商品、订单及购物车，仅清理本次生成的编号，不修改原有固定编号数据。数据库应为本机课程实验库。结束显示 TOTAL PASS: 34 及临时记录清理提示。自增序号出现间隔是正常现象；进程被强制终止时可能留下 c_test_ 前缀记录，不要批量删除其他数据。

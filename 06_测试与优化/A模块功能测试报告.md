@@ -16,9 +16,8 @@
 在 Java 项目目录执行以下命令复跑。需要配置一个已初始化的本地实验库。[Java 项目运行说明](../05_JDBC应用编程/README.md)
 
 ```powershell
-mvn test-compile
-mvn exec:java "-Dexec.mainClass=com.shop.AModuleIntegrationTest" "-Dexec.classpathScope=test"
-mvn exec:java "-Dexec.mainClass=com.shop.CModuleIntegrationTest" "-Dexec.classpathScope=test"
+mvn test-compile exec:exec@a-test
+mvn exec:exec@c-test
 ```
 
-订单相关菜单待 B 的 `OrderService` 合入后接线和验收，范围包括直接下单、选中结算、订单查询、取消、发货和确认收货。
+订单相关菜单已由 B 在 `member-b` 实现，合并后按订单模块检查和全系统联调验收，范围包括直接下单、选中结算、订单查询、取消、发货和确认收货。

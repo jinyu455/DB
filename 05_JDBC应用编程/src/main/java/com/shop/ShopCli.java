@@ -4,12 +4,16 @@ import com.shop.exception.BizException;
 import com.shop.model.Cart;
 import com.shop.model.CartItem;
 import com.shop.model.Category;
+import com.shop.model.Order;
+import com.shop.model.OrderItem;
+import com.shop.model.OrderLine;
 import com.shop.model.Product;
 import com.shop.model.ProductDetails;
 import com.shop.model.SalesRow;
 import com.shop.model.User;
 import com.shop.service.CartService;
 import com.shop.service.CatalogService;
+import com.shop.service.OrderService;
 import com.shop.service.SalesService;
 import com.shop.service.UserService;
 import java.io.BufferedReader;
@@ -23,13 +27,13 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.time.format.ResolverStyle;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
 public final class ShopCli {
     private static final DateTimeFormatter SALES_TIME =
             DateTimeFormatter.ofPattern("uuuu-MM-dd HH:mm").withResolverStyle(ResolverStyle.STRICT);
-    private static final String ORDER_UNAVAILABLE = "订单服务尚未接入。";
 
     private final BufferedReader input;
     private final PrintWriter output;
@@ -38,9 +42,15 @@ public final class ShopCli {
     private final CatalogService catalog;
     private final CartService carts;
     private final SalesService sales;
+    private final OrderService orders;
 
     ShopCli(BufferedReader input, PrintWriter output, Console console, UserService users,
             CatalogService catalog, CartService carts, SalesService sales) {
+        this(input, output, console, users, catalog, carts, sales, new OrderService());
+    }
+
+    ShopCli(BufferedReader input, PrintWriter output, Console console, UserService users,
+            CatalogService catalog, CartService carts, SalesService sales, OrderService orders) {
         this.input = input;
         this.output = output;
         this.console = console;
@@ -48,6 +58,7 @@ public final class ShopCli {
         this.catalog = catalog;
         this.carts = carts;
         this.sales = sales;
+        this.orders = orders;
     }
 
     public static void main(String[] args) throws IOException {
@@ -117,17 +128,14 @@ public final class ShopCli {
         showMenu("顾客主菜单", "退出登录",
                 new MenuItem("商品浏览", this::showProductsMenu),
                 new MenuItem("购物车", () -> showCartMenu(userId)),
-                new MenuItem("我的订单", () -> showMenu("我的订单", "返回上一级",
-                        pendingOrder("直接下单"), pendingOrder("查看订单列表"), pendingOrder("查看订单详情"),
-                        pendingOrder("取消订单"), pendingOrder("确认收货"))));
+                new MenuItem("我的订单", () -> showCustomerOrdersMenu(userId)));
     }
 
     private void showAdminMenu(long userId) throws IOException {
         showMenu("管理员主菜单", "退出登录",
                 new MenuItem("用户管理", () -> showUsersMenu(userId)),
                 new MenuItem("商品与库存管理", () -> showCatalogMenu(userId)),
-                new MenuItem("订单管理", () -> showMenu("订单管理", "返回上一级",
-                        pendingOrder("查询订单"), pendingOrder("查看订单详情"), pendingOrder("发货"))),
+                new MenuItem("订单管理", () -> showAdminOrdersMenu(userId)),
                 new MenuItem("销售统计", () -> showMenu("销售统计", "返回上一级",
                         new MenuItem("按商品统计销量与销售额", this::showSales))));
     }
@@ -158,7 +166,120 @@ public final class ShopCli {
                     carts.removeItem(userId, readId("购物车明细编号："));
                     output.println("已移除购物车条目。");
                 }),
-                pendingOrder("结算选中的商品"));
+                new MenuItem("结算选中的商品", () -> checkoutCart(userId)));
+    }
+
+    private void showCustomerOrdersMenu(long userId) throws IOException {
+        showMenu("我的订单", "返回上一级",
+                new MenuItem("直接下单", () -> createOrder(userId)),
+                new MenuItem("查看订单列表", () -> printOrders(orders.listCustomerOrders(userId))),
+                new MenuItem("查看订单详情", () -> printOrder(
+                        orders.getCustomerOrder(userId, readId("订单编号：")))),
+                new MenuItem("取消订单", () -> {
+                    long orderId = readId("订单编号：");
+                    if (confirm("确认取消该订单？")) {
+                        orders.cancelOrder(orderId, userId);
+                        output.println("订单已取消，库存已恢复。");
+                    }
+                }),
+                new MenuItem("确认收货", () -> {
+                    long orderId = readId("订单编号：");
+                    if (confirm("确认已收到该订单？")) {
+                        orders.confirmReceipt(orderId, userId);
+                        output.println("已确认收货，订单完成。");
+                    }
+                }));
+    }
+
+    private void showAdminOrdersMenu(long operatorUserId) throws IOException {
+        showMenu("订单管理", "返回上一级",
+                new MenuItem("查询订单", () -> printOrders(orders.listAllOrders(operatorUserId))),
+                new MenuItem("查看订单详情", () -> printOrder(
+                        orders.getOrderDetail(operatorUserId, readId("订单编号：")))),
+                new MenuItem("发货", () -> {
+                    long orderId = readId("订单编号：");
+                    if (confirm("确认对该订单发货？")) {
+                        orders.shipOrder(orderId, operatorUserId);
+                        output.println("已发货。");
+                    }
+                }));
+    }
+
+    private void createOrder(long userId) throws IOException {
+        List<OrderLine> lines = new ArrayList<>();
+        while (true) {
+            String text = readLine("商品编号（留空结束）：").strip();
+            if (text.isEmpty()) {
+                break;
+            }
+            lines.add(new OrderLine(parseId(text), readQuantity("购买数量（1–999）：")));
+        }
+        if (lines.isEmpty()) {
+            throw new BizException("至少输入一种商品。");
+        }
+        long orderId = orders.placeOrder(userId, lines);
+        output.printf("下单成功，订单编号 %d。%n", orderId);
+    }
+
+    private void checkoutCart(long userId) throws IOException {
+        Cart cart = carts.getCart(userId);
+        printCart(cart);
+        if (cart.items().isEmpty()) {
+            output.println("购物车为空，无法结算。");
+            return;
+        }
+        String text = readLine("要结算的购物车明细编号（逗号分隔）：").strip();
+        List<Long> ids = new ArrayList<>();
+        for (String part : text.split(",")) {
+            if (!part.isBlank()) {
+                ids.add(parseId(part.strip()));
+            }
+        }
+        if (ids.isEmpty()) {
+            throw new BizException("请选择要结算的购物车条目。");
+        }
+        long orderId = orders.checkoutCart(userId, ids);
+        output.printf("结算成功，订单编号 %d。%n", orderId);
+    }
+
+    private void printOrders(List<Order> orders) {
+        if (orders.isEmpty()) {
+            output.println("暂无订单。");
+            return;
+        }
+        for (Order order : orders) {
+            output.printf("订单 %d | 顾客 %d | %s | 总额 %s 元 | 下单 %s%n",
+                    order.orderId(), order.userId(), orderStatus(order.status()),
+                    order.totalAmount().toPlainString(), SALES_TIME.format(order.createdAt()));
+        }
+    }
+
+    private void printOrder(Order order) {
+        output.printf("订单 %d | 顾客 %d | %s | 总额 %s 元%n",
+                order.orderId(), order.userId(), orderStatus(order.status()),
+                order.totalAmount().toPlainString());
+        output.printf("下单时间：%s%n", SALES_TIME.format(order.createdAt()));
+        if (order.shippedAt() != null) {
+            output.printf("发货时间：%s%n", SALES_TIME.format(order.shippedAt()));
+        }
+        if (order.completedAt() != null) {
+            output.printf("完成时间：%s%n", SALES_TIME.format(order.completedAt()));
+        }
+        for (OrderItem item : order.items()) {
+            output.printf("商品 %d %s | 数量 %d | 成交单价 %s 元 | 小计 %s 元%n",
+                    item.productId(), item.productName(), item.quantity(),
+                    item.unitPrice().toPlainString(), item.subtotal().toPlainString());
+        }
+    }
+
+    private static String orderStatus(String status) {
+        return switch (status) {
+            case "PENDING" -> "待发货";
+            case "SHIPPED" -> "已发货";
+            case "COMPLETED" -> "已完成";
+            case "CANCELLED" -> "已取消";
+            default -> status;
+        };
     }
 
     private void showUsersMenu(long operatorUserId) throws IOException {
@@ -329,10 +450,6 @@ public final class ShopCli {
 
     private static String productStatus(String status) {
         return "ON_SALE".equals(status) ? "在售" : "下架";
-    }
-
-    private MenuItem pendingOrder(String label) {
-        return new MenuItem(label, () -> output.println(ORDER_UNAVAILABLE));
     }
 
     private void showMenu(String title, String backLabel, MenuItem... items) throws IOException {
