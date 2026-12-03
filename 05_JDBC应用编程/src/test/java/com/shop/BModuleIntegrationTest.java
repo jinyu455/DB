@@ -32,7 +32,7 @@ public final class BModuleIntegrationTest {
     private static final OrderService ORDER = new OrderService();
     private static final CartService CART = new CartService();
     private static final CatalogService CATALOG = new CatalogService();
-    private static final List<Long> ORDERS = new ArrayList<>();
+    private static final List<Long> ORDERS = Collections.synchronizedList(new ArrayList<>());
     private static final List<Long> USERS = new ArrayList<>();
     private static final List<Long> PRODUCTS = new ArrayList<>();
     private static long category;
@@ -172,12 +172,12 @@ public final class BModuleIntegrationTest {
         ExecutorService pool = Executors.newFixedThreadPool(2);
         CountDownLatch ready = new CountDownLatch(2);
         CountDownLatch go = new CountDownLatch(1);
-        List<Long> concurrentOrders = Collections.synchronizedList(new ArrayList<>());
         Callable<Boolean> buy = () -> {
             ready.countDown();
             go.await();
             try {
-                concurrentOrders.add(ORDER.placeOrder(user, List.of(new OrderLine(lastStock, 1))));
+                long orderId = ORDER.placeOrder(user, List.of(new OrderLine(lastStock, 1)));
+                ORDERS.add(orderId);
                 return true;
             } catch (BizException e) {
                 return false;
@@ -192,7 +192,6 @@ public final class BModuleIntegrationTest {
             go.countDown();
             boolean one = first.get(20, TimeUnit.SECONDS);
             boolean two = second.get(20, TimeUnit.SECONDS);
-            ORDERS.addAll(concurrentOrders);
             check("B31 并发下单不超卖", one != two && stock(c, lastStock) == 0
                     && countByProduct(c, lastStock) == 1);
         } finally {
