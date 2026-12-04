@@ -51,4 +51,4 @@ mvn test-compile exec:exec@b-test
 
 测试使用随机前缀创建临时用户、分类、商品、订单和购物车，结束时只清理本轮编号；不修改固定编号数据，不执行 `DROP`/`TRUNCATE`。当前 31 项检查覆盖下单、合并、库存不足、结算部分选中、越权、取消恢复、发货、收货、改价快照、管理员查询和并发不超卖。
 
-`BModuleIntegrationTest` 是显式运行的 main 方法，不依赖 JUnit；完整输出见 `06_测试与优化/B模块JDBC测试输出.txt`。客户端截图和全系统联调待有图形界面的成员在合并后补齐。
+`BModuleIntegrationTest` 是显式运行的 main 方法，不依赖 JUnit；完整输出见 `06_测试与优化/B模块JDBC测试输出.txt`。CLI 实测截图已保存至 `程序运行截图/B_顾客订单列表.png`、`B_顾客订单详情.png`、`B_购物车结算.png`、`B_管理员订单发货.png`、`B_确认收货.png`、`B_测试通过.png`，对应流程见 `06_测试与优化/B模块功能测试报告.md`。全系统联调待 A 合并 `member-b` 后完成。
