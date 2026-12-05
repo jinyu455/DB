@@ -1,0 +1,87 @@
+Run com.shop.JdbcCheck
+JDBC connection OK (SELECT 1 returned 1).
+Run com.shop.AModuleIntegrationTest
+PASS 匹配初始化 PBKDF2 哈希
+PASS 随机盐和 Unicode 密码
+PASS 拒绝错误密码、迭代数及无效哈希
+PASS CLI 无效菜单、密码确认及 EOF
+PASS 测试连接指向 shopping
+PASS 演示账号与大小写登录
+PASS 登录失败提示一致
+PASS 通过 CLI 注册、登录、查看空购物车并注销
+PASS 顾客注册创建唯一购物车
+PASS 业务提示 账号已存在
+PASS 业务提示 账号长度
+PASS 业务提示 密码长度
+PASS 业务提示 管理员权限
+PASS 业务提示 管理员权限
+PASS 管理员 CLI 修改账号并重置密码
+PASS 旧哈希在登录失败时保持原值
+PASS 旧哈希登录后原位升级
+PASS 业务提示 创建顾客账号失败
+PASS 建车后失败时用户与购物车事务回滚
+PASS 业务提示 新增商品失败
+PASS 建库存后失败时商品与库存事务回滚
+PASS 修改和查询临时分类
+PASS 删除空分类
+PASS 业务提示 已存在
+PASS 新增商品建零库存并联表读取
+PASS 业务提示 同名
+PASS 业务提示 仍有商品
+PASS 业务提示 售价
+PASS 业务提示 售价
+PASS 顾客在售列表、分类筛选、零库存与管理员下架商品详情
+PASS 业务提示 已下架
+PASS 业务提示 管理员权限
+PASS 顾客 CLI 分类筛选、缺货详情和下架过滤
+PASS 管理员 CLI 补库存并查询商品
+PASS 业务提示 调整后的库存
+PASS 业务提示 调整后的库存
+PASS 库存超界后保持原值
+PASS 库存 1 件并发扣减时恰好一次成功
+PASS 顾客 CLI 加购和显示双编号
+PASS 顾客 CLI 修改及移除购物车明细
+PASS 删除无历史订单的顾客并级联清理购物车
+PASS 业务提示 历史订单
+PASS 有历史订单的顾客及订单仍保留
+PASS 改价后仍按成交价统计，且时间区间左闭右开
+PASS 管理员 CLI 查询销售统计
+已清理本轮临时记录。
+TOTAL PASS: 45
+Run com.shop.CModuleIntegrationTest
+PASS C01 空购物车返回空列表
+PASS C02 加购成功
+PASS C03 重复加购合并
+PASS C04 加购不扣库存
+PASS C05 数量为零
+PASS C06 数量为负
+PASS C07 数量超过999
+PASS C08 累加超限
+PASS C09 超限事务未改变原数量
+PASS C10 相同数量修改成功
+PASS C11 下架商品不可加购
+PASS C12 零库存允许加购意向且不扣库存
+PASS C13 越权修改
+PASS C14 越权删除
+PASS C15 越权失败后数量不变
+PASS C16 不存在的条目
+PASS C17 非正用户编号
+PASS C18 不存在的用户
+PASS C19 不存在的商品
+PASS C20 删除成功
+PASS C21 重复删除
+PASS C22 并发加购串行化且拒绝超限
+PASS C23 INSERT 后数据库异常
+PASS C24 INSERT 已回滚
+PASS C25 UPDATE 后业务异常
+PASS C26 UPDATE 已回滚
+PASS S01 空起始时间
+PASS S02 反向时间
+PASS S03 相同时间
+PASS S04 左边界包含、右边界排除且仅已完成
+PASS S05 按成交价计算而非现价
+PASS S06 右端数据进入下一区间
+PASS S07 无销售商品不出现在统计
+PASS S08 空区间返回空集合
+TOTAL PASS: 34
+临时测试记录已清理（自增序号可能留空，原有数据未修改）。

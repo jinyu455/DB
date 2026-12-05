@@ -1,0 +1,36 @@
+PASS C01 空购物车返回空列表
+PASS C02 加购成功
+PASS C03 重复加购合并
+PASS C04 加购不扣库存
+PASS C05 数量为零
+PASS C06 数量为负
+PASS C07 数量超过999
+PASS C08 累加超限
+PASS C09 超限事务未改变原数量
+PASS C10 相同数量修改成功
+PASS C11 下架商品不可加购
+PASS C12 零库存允许加购意向且不扣库存
+PASS C13 越权修改
+PASS C14 越权删除
+PASS C15 越权失败后数量不变
+PASS C16 不存在的条目
+PASS C17 非正用户编号
+PASS C18 不存在的用户
+PASS C19 不存在的商品
+PASS C20 删除成功
+PASS C21 重复删除
+PASS C22 并发加购串行化且拒绝超限
+PASS C23 INSERT 后数据库异常
+PASS C24 INSERT 已回滚
+PASS C25 UPDATE 后业务异常
+PASS C26 UPDATE 已回滚
+PASS S01 空起始时间
+PASS S02 反向时间
+PASS S03 相同时间
+PASS S04 左边界包含、右边界排除且仅已完成
+PASS S05 按成交价计算而非现价
+PASS S06 右端数据进入下一区间
+PASS S07 无销售商品不出现在统计
+PASS S08 空区间返回空集合
+TOTAL PASS: 34
+临时测试记录已清理（自增序号可能留空，原有数据未修改）。
