@@ -43,7 +43,7 @@
 
 ## 五、测试
 
-在 `05_JDBC应用编程` 目录、已初始化 `shopping` 库上执行：
+在 `05_JDBC应用编程/Java项目源代码` 目录、已初始化 `shopping` 库上执行：
 
 ```powershell
 mvn test-compile exec:exec@b-test

@@ -11,7 +11,7 @@
 
 在本目录的交互终端运行 `mvn compile exec:exec@cli`，也可在 IDEA 中运行 `com.shop.ShopCli`。
 
-入口菜单提供登录、顾客注册和退出。注册后可登录并查看新建的空购物车。在已初始化的实验库中，原始演示账号为管理员 `admin` 和顾客 `alice`，密码见初始化脚本的注释。[初始化脚本](../04_数据库实现/insert_data.sql)
+入口菜单提供登录、顾客注册和退出。注册后可登录并查看新建的空购物车。在已初始化的实验库中，原始演示账号为管理员 `admin` 和顾客 `alice`，密码见初始化脚本的注释。[初始化脚本](../../04_数据库实现/insert_data.sql)
 
 顾客可以浏览商品及维护购物车。管理员可以维护顾客账号、分类、商品和库存，并查询销售统计。订单菜单已接入下单、结算、取消、发货和确认收货。密码在支持 Java 控制台的终端中隐藏输入，其他运行窗口可能回显。
 
@@ -20,7 +20,7 @@
 首次配置时，从仓库根目录打开 PowerShell，将 [配置模板](.env.example) 复制为 Java 项目目录下的 `.env`。
 
 ```powershell
-Set-Location -LiteralPath '05_JDBC应用编程'
+Set-Location -LiteralPath '05_JDBC应用编程/Java项目源代码'
 Copy-Item -LiteralPath '.env.example' -Destination '.env'
 ```
 
@@ -28,7 +28,7 @@ Copy-Item -LiteralPath '.env.example' -Destination '.env'
 
 `.env` 使用 UTF-8，每行一个 `KEY=VALUE`，以 `#` 开头的行是注释。值需要保留首尾空格时，可以用单引号或双引号包起来。配置优先读取 `.env`，缺少的项再从同名环境变量读取。`.env` 已由 Git 忽略。
 
-首次运行时，启动本机 MySQL，先执行 `create_tables.sql` 创建 `shopping` 库和业务表，再执行 `insert_data.sql` 导入演示数据。[SQL 执行说明](../04_数据库实现/执行说明.md)
+首次运行时，启动本机 MySQL，先执行 `create_tables.sql` 创建 `shopping` 库和业务表，再执行 `insert_data.sql` 导入演示数据。[SQL 执行说明](../../04_数据库实现/执行说明.md)
 
 在 Java 项目目录运行连库检查。
 
@@ -36,7 +36,7 @@ Copy-Item -LiteralPath '.env.example' -Destination '.env'
 mvn compile exec:exec
 ```
 
-成功时会显示 `JDBC connection OK (SELECT 1 returned 1).`。在 IDEA 中直接运行 `com.shop.JdbcCheck` 时，将运行配置的工作目录设为 `05_JDBC应用编程`。
+成功时会显示 `JDBC connection OK (SELECT 1 returned 1).`。在 IDEA 中直接运行 `com.shop.JdbcCheck` 时，将运行配置的工作目录设为 `05_JDBC应用编程/Java项目源代码`。
 
 ## 运行 A 模块检查
 
@@ -56,7 +56,7 @@ mvn test-compile exec:exec@a-test
 mvn test-compile exec:exec@b-test
 ```
 
-覆盖直接下单、购物车选中结算、库存不足回滚、取消恢复库存、发货、确认收货、越权、改价快照与并发不超卖。完整结果见 [B 模块测试报告](../06_测试与优化/B模块功能测试报告.md)。
+覆盖直接下单、购物车选中结算、库存不足回滚、取消恢复库存、发货、确认收货、越权、改价快照与并发不超卖。完整结果见 [B 模块测试报告](../../06_测试与优化/B模块功能测试报告.md)。
 
 ## 运行 C 模块检查
 
@@ -64,7 +64,7 @@ mvn test-compile exec:exec@b-test
 mvn test-compile exec:exec@c-test
 ```
 
-覆盖购物车归属、数量边界、并发加购、销售统计时间区间和成交价口径；完整结果见 [C 模块测试报告](../06_测试与优化/C模块功能测试报告.md)。
+覆盖购物车归属、数量边界、并发加购、销售统计时间区间和成交价口径；完整结果见 [C 模块测试报告](../../06_测试与优化/C模块功能测试报告.md)。
 
 ## 分层
 

@@ -19,17 +19,17 @@
 在仓库根目录运行以下命令打开命令行菜单。初始化数据库并配置连接后，可以注册顾客账号或使用初始化脚本中的演示账号登录。
 
 ```powershell
-mvn -f '05_JDBC应用编程/pom.xml' compile exec:exec@cli
+mvn -f '05_JDBC应用编程/Java项目源代码/pom.xml' compile exec:exec@cli
 ```
 
 验证 MySQL 连接时，按以下步骤操作。
 
-1. 在 IntelliJ IDEA 中打开 [Java 项目的 pom.xml](05_JDBC应用编程/pom.xml)，导入 Maven 项目。
-2. 启动本机 MySQL，依次执行 `create_tables.sql`、`insert_data.sql`。按 Java 项目运行说明配置 `.env`，使 `DB_URL` 指向 `shopping` 库。[SQL 执行说明](04_数据库实现/执行说明.md) · [Java 项目运行说明](05_JDBC应用编程/README.md)
+1. 在 IntelliJ IDEA 中打开 [Java 项目的 pom.xml](05_JDBC应用编程/Java项目源代码/pom.xml)，导入 Maven 项目。
+2. 启动本机 MySQL，依次执行 `create_tables.sql`、`insert_data.sql`。按 Java 项目运行说明配置 `.env`，使 `DB_URL` 指向 `shopping` 库。[SQL 执行说明](04_数据库实现/执行说明.md) · [Java 项目运行说明](05_JDBC应用编程/Java项目源代码/README.md)
 3. 在仓库根目录运行以下命令。看到 `JDBC connection OK (SELECT 1 returned 1).` 即表示连库成功。
 
 ```powershell
-mvn -f '05_JDBC应用编程/pom.xml' compile exec:exec
+mvn -f '05_JDBC应用编程/Java项目源代码/pom.xml' compile exec:exec
 ```
 
 ## 目录说明
