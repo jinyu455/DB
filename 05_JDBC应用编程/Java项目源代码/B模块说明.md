@@ -1,6 +1,6 @@
 # 成员 B 订单模块说明
 
-本模块按 `doc/数据库设计约定.md` v1.3.1 实现，不修改建表脚本。范围包括订单值对象、`OrderDAO`、`OrderService`，以及 `ShopCli` 中顾客与管理员订单菜单的接线；购物车数据继续使用 C 的 `CartDAO`。
+本模块按 `doc/数据库设计约定.md` v1.3.1 实现，不修改建表脚本。范围包括订单值对象、`OrderDAO`、`OrderService`，以及 `ShopCli` 中顾客直接购买、顾客订单管理和管理员订单菜单的接线；购物车数据继续使用 C 的 `CartDAO`。
 
 ## 一、代码位置
 
@@ -9,7 +9,7 @@
 | 模型 | `model/Order.java`、`OrderItem.java`、`OrderLine.java` |
 | DAO | `dao/OrderDAO.java` |
 | Service | `service/OrderService.java` |
-| CLI | `ShopCli.java` 的订单菜单与购物车结算入口 |
+| CLI | `ShopCli.java` 的商品浏览直接购买、订单管理与购物车结算入口 |
 | 测试 | `src/test/java/com/shop/BModuleIntegrationTest.java` |
 
 ## 二、接口
@@ -38,7 +38,7 @@
 
 ## 四、与 A、C 的接口
 
-- **A**：`ShopCli` 已接入订单菜单，顾客入口在“我的订单”，管理员入口在“订单管理”，购物车菜单第 5 项为结算。保留了 A 原有的 7 参构造器，另加可注入 `OrderService` 的 8 参构造器，A 的测试无需改动。A 合并后只需保留这些入口，不需要再改 Service 调用。
+- **A**：`ShopCli` 在“商品浏览”提供单商品直接购买，“我的订单”只负责列表、详情、取消和确认收货；管理员入口仍在“订单管理”，购物车菜单第 5 项仍为结算。CLI 继续调用现有 `OrderService`，保留 7 参构造器及可注入 `OrderService` 的 8 参构造器。
 - **C**：结算复用 `CartDAO.findCart`、`listItems`、`removeItem`，没有新增购物车 SQL；`checkoutCart` 在锁购物车行后读取，C 的购物车写操作也锁同一行。
 
 ## 五、测试

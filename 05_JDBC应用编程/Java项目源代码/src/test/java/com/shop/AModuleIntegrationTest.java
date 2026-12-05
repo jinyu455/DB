@@ -155,6 +155,21 @@ public final class AModuleIntegrationTest {
         check(CATALOG.getAvailableProduct(productId).stockQuantity() == 1, "库存超界后保持原值");
         concurrentStockCheck(productId);
 
+        String purchaseAccount = PREFIX + "_buy";
+        register(purchaseAccount, PASSWORD);
+        User buyer = login(purchaseAccount, PASSWORD);
+        CATALOG.adjustStock(ADMIN, productId, 2);
+        String productActions = cli("1", purchaseAccount, PASSWORD, "1", "4", id, "1", "5", id, "1",
+                "0", "3", "1", "0", "0", "0");
+        check(productActions.contains("4. 加入购物车") && productActions.contains("5. 直接购买")
+                        && productActions.contains("已加入购物车") && productActions.contains("下单成功")
+                        && CARTS.getCart(buyer.userId()).items().size() == 1
+                        && count("SELECT COUNT(*) FROM orders WHERE user_id = ?", buyer.userId()) == 1,
+                "顾客 CLI 在商品浏览中加购和直接购买");
+        check(productActions.contains("1. 查看订单列表") && productActions.contains("4. 确认收货")
+                        && !productActions.contains("直接下单"),
+                "我的订单仅保留订单查询和状态操作");
+
         String cartOutput = cli("1", resetAccount, RESET_PASSWORD, "2", "2", id, "2", "1", "0", "0", "0");
         var item = CARTS.getCart(registered.userId()).items().get(0);
         check(cartOutput.contains("已加入购物车") && cartOutput.contains("明细 " + item.cartItemId())

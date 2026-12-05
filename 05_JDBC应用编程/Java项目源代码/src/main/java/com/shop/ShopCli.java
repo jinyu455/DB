@@ -126,7 +126,7 @@ public final class ShopCli {
 
     private void showCustomerMenu(long userId) throws IOException {
         showMenu("顾客主菜单", "退出登录",
-                new MenuItem("商品浏览", this::showProductsMenu),
+                new MenuItem("商品浏览", () -> showProductsMenu(userId)),
                 new MenuItem("购物车", () -> showCartMenu(userId)),
                 new MenuItem("我的订单", () -> showCustomerOrdersMenu(userId)));
     }
@@ -140,7 +140,7 @@ public final class ShopCli {
                         new MenuItem("按商品统计销量与销售额", this::showSales))));
     }
 
-    private void showProductsMenu() throws IOException {
+    private void showProductsMenu(long userId) throws IOException {
         showMenu("商品浏览", "返回上一级",
                 new MenuItem("浏览在售商品", () -> printAvailableProducts(null)),
                 new MenuItem("按分类查询", () -> {
@@ -148,16 +148,15 @@ public final class ShopCli {
                     printAvailableProducts(readId("分类编号："));
                 }),
                 new MenuItem("查看商品详情", () -> printProductDetails(
-                        catalog.getAvailableProduct(readId("商品编号：")))));
+                        catalog.getAvailableProduct(readId("商品编号：")))),
+                new MenuItem("加入购物车", () -> addToCart(userId)),
+                new MenuItem("直接购买", () -> buyNow(userId)));
     }
 
     private void showCartMenu(long userId) throws IOException {
         showMenu("购物车", "返回上一级",
                 new MenuItem("查看购物车", () -> printCart(carts.getCart(userId))),
-                new MenuItem("添加商品", () -> {
-                    carts.addItem(userId, readId("商品编号："), readQuantity("添加数量（1–999）："));
-                    output.println("已加入购物车。");
-                }),
+                new MenuItem("添加商品", () -> addToCart(userId)),
                 new MenuItem("修改数量", () -> {
                     carts.updateQuantity(userId, readId("购物车明细编号："), readQuantity("新数量（1–999）："));
                     output.println("已更新购物车数量。");
@@ -171,7 +170,6 @@ public final class ShopCli {
 
     private void showCustomerOrdersMenu(long userId) throws IOException {
         showMenu("我的订单", "返回上一级",
-                new MenuItem("直接下单", () -> createOrder(userId)),
                 new MenuItem("查看订单列表", () -> printOrders(orders.listCustomerOrders(userId))),
                 new MenuItem("查看订单详情", () -> printOrder(
                         orders.getCustomerOrder(userId, readId("订单编号：")))),
@@ -191,6 +189,11 @@ public final class ShopCli {
                 }));
     }
 
+    private void addToCart(long userId) throws IOException {
+        carts.addItem(userId, readId("商品编号："), readQuantity("添加数量（1–999）："));
+        output.println("已加入购物车。");
+    }
+
     private void showAdminOrdersMenu(long operatorUserId) throws IOException {
         showMenu("订单管理", "返回上一级",
                 new MenuItem("查询订单", () -> printOrders(orders.listAllOrders(operatorUserId))),
@@ -205,19 +208,10 @@ public final class ShopCli {
                 }));
     }
 
-    private void createOrder(long userId) throws IOException {
-        List<OrderLine> lines = new ArrayList<>();
-        while (true) {
-            String text = readLine("商品编号（留空结束）：").strip();
-            if (text.isEmpty()) {
-                break;
-            }
-            lines.add(new OrderLine(parseId(text), readQuantity("购买数量（1–999）：")));
-        }
-        if (lines.isEmpty()) {
-            throw new BizException("至少输入一种商品。");
-        }
-        long orderId = orders.placeOrder(userId, lines);
+    private void buyNow(long userId) throws IOException {
+        long productId = readId("商品编号：");
+        int quantity = readQuantity("购买数量（1–999）：");
+        long orderId = orders.placeOrder(userId, List.of(new OrderLine(productId, quantity)));
         output.printf("下单成功，订单编号 %d。%n", orderId);
     }
 
